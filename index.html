@@ -1,0 +1,14 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Sign-in code</title>
+<body style="font-family:sans-serif;padding:20px">
+<h3 id="t">Copy this code</h3>
+<textarea id="c" rows="5" style="width:100%" readonly onclick="this.select()"></textarea>
+<p>Paste it in the Zepp app, then press a button on the watch within a few minutes.</p>
+<script>
+const p = new URLSearchParams(location.search);
+document.getElementById("c").value = p.get("code") || "";
+if (!p.get("code")) document.getElementById("t").textContent = "No code: " + (p.get("error") || "open this page only from the sign-in link");
+</script>
