@@ -1,14 +1,69 @@
 <!doctype html>
+<html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<title>Sign-in code</title>
-<body style="font-family:sans-serif;padding:20px">
-<h3 id="t">Copy this code</h3>
-<textarea id="c" rows="5" style="width:100%" readonly onclick="this.select()"></textarea>
-<p>Paste it in the Zepp app, then press a button on the watch within a few minutes.</p>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>GCalTest sign-in</title>
+<style>body{font-family:sans-serif;padding:20px}input,textarea,button{width:100%;box-sizing:border-box;font-size:16px;margin:6px 0;padding:10px}</style>
+<body>
+<!-- This page never needs the Client Secret. Do not add it here. -->
+<p id="msg"></p>
+<div id="start">
+  <p>Return address of this page (field 3 in Zepp):<br><b id="addr"></b></p>
+  <input id="id" placeholder="Client ID (ends with .apps.googleusercontent.com)" autocomplete="off">
+  <button id="go">Sign in with Google</button>
+</div>
+<div id="done" hidden>
+  <textarea id="code" rows="4" readonly></textarea>
+  <button id="copy">Copy code</button>
+</div>
 <script>
-const p = new URLSearchParams(location.search);
-document.getElementById("c").value = p.get("code") || "";
-if (!p.get("code")) document.getElementById("t").textContent = "No code: " + (p.get("error") || "open this page only from the sign-in link");
+const $ = (i) => document.getElementById(i);
+const here = location.origin + location.pathname.replace(/index\.html$/, "");
+const query = new URLSearchParams(location.search);
+$("addr").textContent = here;
+$("id").value = localStorage.getItem("clientId") || "";
+
+$("go").onclick = () => {
+  const id = $("id").value.trim();
+  if (!id.endsWith(".apps.googleusercontent.com")) { $("msg").textContent = "That is not a Client ID."; return; }
+  const state = Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, "0")).join("");
+  localStorage.setItem("clientId", id);
+  localStorage.setItem("state", state);
+  const url = new URL("https://accounts.google.com/o/oauth2/v2/auth");
+  url.search = new URLSearchParams({
+    client_id: id,
+    redirect_uri: here,
+    response_type: "code",
+    scope: "https://www.googleapis.com/auth/calendar.events.owned",
+    access_type: "offline",
+    prompt: "consent",
+    state: state,
+  }).toString();
+  location.assign(url.toString());
+};
+
+// back from Google
+if (query.has("code") || query.has("error")) {
+  history.replaceState(null, "", here); // take the code out of the address bar
+  const expected = localStorage.getItem("state");
+  localStorage.removeItem("state");
+  if (query.has("error")) {
+    $("msg").textContent = "Google returned: " + query.get("error");
+  } else if (!expected || query.get("state") !== expected) {
+    $("msg").textContent = "This reply does not match your sign-in. Start again.";
+  } else {
+    $("start").hidden = true;
+    $("done").hidden = false;
+    $("code").value = query.get("code");
+    $("msg").textContent = "Copy the code into Zepp, then press Read events on the watch within a few minutes.";
+  }
+}
+$("copy").onclick = () => {
+  $("code").select();
+  navigator.clipboard.writeText($("code").value).then(() => ($("copy").textContent = "Copied"));
+};
 </script>
+</body>
+</html>
