@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>body{font-family:sans-serif;max-width:36em;margin:auto;padding:20px;line-height:1.5}</style>
+<title>GCalTest privacy policy</title>
+<h1>GCalTest privacy policy</h1>
+<p>Last updated: 1 January 2027. GCalTest is a personal project, intended for use by its developer only.</p>
+
+<h2>What it does with Google Calendar</h2>
+<p>With your permission, it reads upcoming events (up to 90 days ahead) from your primary Google Calendar and can create a test event. The Google permission it requests also allows viewing, editing and deleting events on calendars you own. The current app does not edit or delete events.</p>
+
+<h2>What is stored, and where</h2>
+<ul>
+<li><b>Zepp app on the phone (app settings):</b> client ID, client secret, sign-in page address, a sign-in code until it is used, a refresh token, the granted permission, and the last result. The last result can include an error message or a newly created event's title and time. Access tokens are not saved.</li>
+<li><b>Watch:</b> up to 200 events (title, shortened to 60 characters, and start date or time) with the time of the update. This copy uses shared storage so that the GCalReader and UriZmanim apps can read it. Other apps on the watch that know where it is may also be able to read it.</li>
+<li><b>Browser:</b> the sign-in page keeps the client ID and, during sign-in, a random check value. The sign-in code may remain in browser history or on the clipboard.</li>
+</ul>
+
+<h2>Who receives or processes data</h2>
+<ul>
+<li><b>Google:</b> receives the sign-in details, tokens and calendar requests, and returns event data. The phone receives Google's full event records; the app passes only titles and start times to the watch.</li>
+<li><b>Zepp:</b> the Zepp phone app runs the part of GCalTest that talks to Google, holds its settings and passes data to the watch. What Zepp itself collects, syncs or backs up is outside this app's control and has not been verified.</li>
+<li><b>GitHub:</b> hosts these pages and the sign-in page. When Google returns you to the sign-in page, the temporary sign-in code is part of the address sent to GitHub. GitHub may log visits. The client secret and tokens are not sent to GitHub by this app.</li>
+</ul>
+<p>The developer runs no server of their own for this app, and the app contains no advertising or analytics code. It does not sell data.</p>
+
+<h2>Removing access and data</h2>
+<ul>
+<li>"Sign out" in the app settings removes the refresh token, code, permission and last result. It keeps the client ID, client secret and page address (clear those fields yourself), and does not erase events on the watch.</li>
+<li>To revoke Google access, go to <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a>.</li>
+<li>Whether removing the apps erases all their stored data has not been tested.</li>
+<li>Browser data can be cleared in the browser's settings.</li>
+</ul>
+
+<h2>Contact</h2>
+<p>Open an issue in the <i>gcal-test</i> repository on GitHub, under the account that hosts this page. Issues are public, so do not include passwords, codes, secrets or calendar details.</p>
+<p><a href="home.html">Home</a></p>
